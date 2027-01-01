@@ -7,7 +7,9 @@
 <meta name="description" content="Функциональная схема котельной Иволги. Газовый котёл по OpenTherm, резервный электрокотёл вне управления HHM, гидрострелка, три контура тёплого пола с подмесом и два прямых радиаторных контура. Отдельно показаны бойлер, рециркуляция ГВС, подпитка и управление отоплением на Wiren Board. HHM (Heating Manager) работает на контроллере Wiren Board. Номера у оборудования — обозначения проекта. Стрелки на трубах показывают направление потока, в нижней части — передачу сигналов.">
 <link rel="canonical" href="https://psv76.github.io/ivolga/">
 <link rel="alternate" type="image/svg+xml" title="Иволга · Отопление и горячая вода" href="ivolga.svg">
+<link rel="alternate" type="image/svg+xml" title="Иволга · Как скрипты управляют отоплением" href="scripts.svg">
 <style>
+#scripts{border-top:12px solid #e6ecf1;break-before:page} @media print{#scripts{border:0}}
 figure{margin:0}figcaption{position:absolute;width:1px;height:1px;overflow:hidden;padding:0;clip-path:inset(50%);white-space:normal}body{margin:0;background:#f5f6f7}main{max-width:1440px;margin:auto;background:white}svg{display:block;width:100%;height:auto}text{font-family:Arial,"Liberation Sans",sans-serif} @page{size:A3 portrait;margin:8mm} @media print{body{background:white}main{max-width:none}svg{max-height:98vh}}
 </style>
 </head>
@@ -577,6 +579,683 @@ figure{margin:0}figcaption{position:absolute;width:1px;height:1px;overflow:hidde
 <p>Хозблок · Радиаторы. Насос 505. 1 термостат. Прямой контур, путь постоянно открыт. Запрос по воздуху, отдельный насос. Общая подача 411. Датчик обратки 420.</p>
 <p>Режим задаёт цели термостатов. Контроллер сопоставляет температуру в зонах с целями, управляет приводами и насосами с учётом готовности пути и защит. Арбитр выбирает максимальный разрешённый запрос. Для прямой ветви это цель воды, для ветви с подмесом — цель воды плюс 10 К. При двух или более активных контурах прибавляется ещё 10 К к максимуму. Предел задания котлу в AUTO — 80 °C. По OpenTherm возвращаются температура и модуляция. Наблюдатель проверяет 21 цель по 20 термостатам и передаёт события в MAX.</p>
 <p>По отдельной ветви газовый котёл нагревает бойлер через теплообменник. Насос 506 обеспечивает рециркуляцию бытовой горячей воды. За краном 508 ввод холодной воды разветвляется на бойлер и подпитку обратки через клапан 507 под контролем датчика давления 421. ГВС и подпитка не входят в пять отопительных контуров.</p>
+</figcaption>
+</figure>
+<figure id="scripts" aria-label="Иволга · Как скрипты управляют отоплением">
+<svg xmlns="http://www.w3.org/2000/svg" xml:lang="ru" lang="ru" viewBox="0 0 1440 3016" width="1440" height="3016" aria-hidden="true" font-family="Arial, Liberation Sans, sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<title id="s-title">Иволга · Как скрипты управляют отоплением</title><desc id="s-desc">Wiren Board, менеджер отопления HHM 4.2. В AUTO термостаты запрашивают тепло для своих зон. Контуры объединяют спрос, проверяют открытие петель и защиты, запускают насосы. Адаптация выбирает ведущую зону для расчёта температуры воды. Арбитр выбирает ведущий контур по наибольшей разрешённой заявке. Через OpenTherm газовый котёл получает уставку и режим. Скрипт 101 обрабатывает события отдельно от управления. Подпитка, рециркуляция ГВС, индикация и контроль питания работают параллельно.</desc>
+<rect x="0" y="0" width="1440" height="3016" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="46" y="66" text-anchor="start" font-size="49" fill="#152e41" font-weight="700" >Иволга</text>
+<text x="242" y="65" text-anchor="start" font-size="39" fill="#152e41" font-weight="400" >Как скрипты управляют отоплением</text>
+<text x="1394" y="57" text-anchor="end" font-size="19" fill="#455f73" font-weight="700" >WIREN BOARD  /  HHM 4.2</text>
+<path d="M46 88H1394" stroke="#152e41" stroke-width="2" fill="none" />
+<path d="M48 123h36" stroke="#47539a" stroke-width="3.2" fill="none" />
+<g transform="translate(84 123) rotate(0)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#47539a" stroke-width="1.3" fill="#47539a" transform="scale(0.84)"/>
+</g>
+<text x="103" y="130" text-anchor="start" font-size="20" fill="#152e41" font-weight="500" >Расчёт и уставки</text>
+<path d="M335 123h36" stroke="#008476" stroke-width="3.2" fill="none" />
+<g transform="translate(371 123) rotate(0)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#008476" stroke-width="1.3" fill="#008476" transform="scale(0.84)"/>
+</g>
+<text x="390" y="130" text-anchor="start" font-size="20" fill="#152e41" font-weight="500" >Команды оборудованию</text>
+<path d="M697 123h36" stroke="#146fb0" stroke-width="3.2" fill="none" stroke-dasharray="6 6"/>
+<g transform="translate(733 123) rotate(0)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#146fb0" stroke-width="1.3" fill="#146fb0" transform="scale(0.84)"/>
+</g>
+<text x="752" y="130" text-anchor="start" font-size="20" fill="#152e41" font-weight="500" >Измерения и ответ</text>
+<path d="M1023 123h36" stroke="#cf4b27" stroke-width="3.2" fill="none" />
+<g transform="translate(1059 123) rotate(0)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#cf4b27" stroke-width="1.3" fill="#cf4b27" transform="scale(0.84)"/>
+</g>
+<text x="1078" y="130" text-anchor="start" font-size="20" fill="#152e41" font-weight="500" >Защиты</text>
+<path d="M1232 123h36" stroke="#8b4d9d" stroke-width="3.2" fill="none" />
+<g transform="translate(1268 123) rotate(0)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#8b4d9d" stroke-width="1.3" fill="#8b4d9d" transform="scale(0.84)"/>
+</g>
+<text x="1287" y="130" text-anchor="start" font-size="20" fill="#152e41" font-weight="500" >События</text>
+<g id="s-runtime" role="group" aria-labelledby="s-runtime-title" >
+<title id="s-runtime-title">Цикл на контроллере котельной — 500_hhm4_operation.js, hhm4_wb_operation.js, hhm4_ivolga.js, hhm4_new_core_design.js, hhm4_new_core_wb_host.js, hhm4_new_core_wb_ui.js, hhm4_wb_inputs.js, hhm4_inputs.js, hhm4_new_core_inputs.js, hhm4_new_core_policy.js, hhm4_runner.js, hhm4_manager.js</title>
+<desc>500 запускает объектную конфигурацию Иволги. Модуль host читает входы WB и MQTT, проверяет состояние устройств и связывает интерфейс с логикой. Runner передаёт снимок входов менеджеру. Менеджер вычисляет решения, а запись и проверка выходов выполняются отдельными модулями. Внутренние стрелки показывают зависимости в одном цикле расчёта. Модули — 500_hhm4_operation.js, hhm4_wb_operation.js, hhm4_ivolga.js, hhm4_new_core_design.js, hhm4_new_core_wb_host.js, hhm4_new_core_wb_ui.js, hhm4_wb_inputs.js, hhm4_inputs.js, hhm4_new_core_inputs.js, hhm4_new_core_policy.js, hhm4_runner.js, hhm4_manager.js.</desc>
+<rect x="46" y="157" width="1348" height="91" rx="13" fill="#f0f5f8" stroke="#afc2d0" stroke-width="1.9"/>
+<text x="214" y="194" text-anchor="middle" font-size="24" fill="#152e41" font-weight="700" >Запуск HHM</text>
+<text x="214" y="224" text-anchor="middle" font-size="19" fill="#455f73" font-weight="600" >500_hhm4_operation.js</text>
+<text x="554" y="194" text-anchor="middle" font-size="24" fill="#152e41" font-weight="700" >Входы WB и MQTT</text>
+<text x="554" y="224" text-anchor="middle" font-size="19" fill="#455f73" font-weight="600" >hhm4_new_core_wb_host</text>
+<text x="893" y="194" text-anchor="middle" font-size="24" fill="#152e41" font-weight="700" >Цикл расчёта</text>
+<text x="893" y="224" text-anchor="middle" font-size="19" fill="#455f73" font-weight="600" >hhm4_runner</text>
+<text x="1225" y="194" text-anchor="middle" font-size="24" fill="#152e41" font-weight="700" >Управление</text>
+<text x="1225" y="224" text-anchor="middle" font-size="19" fill="#455f73" font-weight="600" >hhm4_manager</text>
+<path d="M358 202 L402 202" stroke="#152e41" stroke-width="3" fill="none" />
+<g transform="translate(402 202) rotate(0)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#152e41" stroke-width="1.3" fill="#152e41" transform="scale(0.88)"/>
+</g>
+<path d="M698 202 L742 202" stroke="#152e41" stroke-width="3" fill="none" />
+<g transform="translate(742 202) rotate(0)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#152e41" stroke-width="1.3" fill="#152e41" transform="scale(0.88)"/>
+</g>
+<path d="M1033 202 L1077 202" stroke="#152e41" stroke-width="3" fill="none" />
+<g transform="translate(1077 202) rotate(0)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#152e41" stroke-width="1.3" fill="#152e41" transform="scale(0.88)"/>
+</g>
+</g>
+<g data-from="s-profiles" data-to="s-gazebo">
+<path d="M224 313L224 280L1216 280L1216 305" stroke="#47539a" stroke-width="3" fill="none" />
+<g transform="translate(1216 305.5) rotate(90)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#47539a" stroke-width="1.3" fill="#47539a" transform="scale(0.88)"/>
+</g>
+</g>
+<rect x="794.01" y="267" width="255.98" height="25" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="922" y="286" text-anchor="middle" font-size="18" fill="#47539a" font-weight="600" >Профиль беседки по MQTT</text>
+<rect x="538" y="271" width="32" height="18" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<g data-from="s-runtime" data-to="s-local">
+<path d="M554 248L554 305" stroke="#146fb0" stroke-width="2.8" fill="none" stroke-dasharray="6 7"/>
+<g transform="translate(554 305.5) rotate(90)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#146fb0" stroke-width="1.3" fill="#146fb0" transform="scale(0.88)"/>
+</g>
+</g>
+<g data-from="s-profiles" data-to="s-local">
+<path d="M402 410L452 410" stroke="#47539a" stroke-width="3" fill="none" />
+<g transform="translate(452.5 410) rotate(0)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#47539a" stroke-width="1.3" fill="#47539a" transform="scale(0.88)"/>
+</g>
+</g>
+<g id="s-profiles" role="group" aria-labelledby="s-profiles-title" >
+<title id="s-profiles-title">Профили отопления — hhm4_heating_profiles.js, hhm4_mode.js, hhm4_new_core_wb_ui.js</title>
+<desc>Пользователь выбирает профиль через интерфейс. Менеджер один раз записывает локальные уставки и передаёт выбранный режим контроллеру беседки. Профиль помещений и способ управления AUTO или MANUAL задаются раздельно. Модули — hhm4_heating_profiles.js, hhm4_mode.js, hhm4_new_core_wb_ui.js.</desc>
+<rect x="46" y="313" width="356" height="188" rx="13" fill="#ffffff" stroke="#ccd8df" stroke-width="1.9"/>
+<text x="224" y="350" text-anchor="middle" font-size="25" fill="#152e41" font-weight="700" >Режим в приложении</text>
+<text x="224" y="380" text-anchor="middle" font-size="18" fill="#47539a" font-weight="600" >hhm4_heating_profiles</text>
+<text x="224" y="417" text-anchor="middle" font-size="22" fill="#152e41" font-weight="400" >Эконом · Комфорт</text>
+<text x="224" y="444" text-anchor="middle" font-size="22" fill="#152e41" font-weight="400" >Турбо · Выкл.</text>
+<text x="224" y="479" text-anchor="middle" font-size="20" fill="#47539a" font-weight="600" >Уставки воздуха и пола</text>
+</g>
+<g id="s-local" role="group" aria-labelledby="s-local-title" >
+<title id="s-local-title">19 местных термостатов — hhm4_thermostat.js, hhm4_manager.js</title>
+<desc>Термостаты получают действующие уставки и показания датчиков пола или воздуха. В пределах гистерезиса сохраняют предыдущее решение. Каждый термостат передаёт спрос своей зоне и, при наличии привода, команду на петлю. Плановый пересчёт раз в 60 секунд. Модули — hhm4_thermostat.js, hhm4_manager.js.</desc>
+<rect x="460" y="313" width="520" height="188" rx="13" fill="#f1f5fe" stroke="#98acce" stroke-width="1.9"/>
+<text x="720" y="350" text-anchor="middle" font-size="26" fill="#152e41" font-weight="700" >19 термостатов в HHM</text>
+<text x="720" y="380" text-anchor="middle" font-size="18" fill="#47539a" font-weight="600" >hhm4_thermostat.step</text>
+<text x="720" y="416" text-anchor="middle" font-size="22" fill="#152e41" font-weight="400" >Сравнивают температуру воздуха или пола</text>
+<text x="720" y="444" text-anchor="middle" font-size="22" fill="#152e41" font-weight="400" >с уставкой с учётом гистерезиса.</text>
+<text x="720" y="479" text-anchor="middle" font-size="21" fill="#47539a" font-weight="600" >Каждая зона сообщает, нужно ли тепло</text>
+</g>
+<g id="s-gazebo" role="group" aria-labelledby="s-gazebo-title" >
+<title id="s-gazebo-title">Термостат беседки — 624_combo_besedka.js, HHM3Wire.js, HHM3Config.js, HHM3Runtime.js</title>
+<desc>Отдельный контроллер использует температуру воздуха для выбора цели пола. Датчик пола определяет спрос. Контроллер подтверждает профиль и возвращает температуры и запрос контура 504 по MQTT. Насос и клапан остаются под управлением котельной. При подтверждённой потере связи в AUTO предусмотрена резервная цель воды 30 °C при сохранении защит. Модули — 624_combo_besedka.js, HHM3Wire.js, HHM3Config.js, HHM3Runtime.js.</desc>
+<rect x="1038" y="313" width="356" height="188" rx="13" fill="#f1f5fe" stroke="#98acce" stroke-width="1.9"/>
+<text x="1216" y="350" text-anchor="middle" font-size="25" fill="#152e41" font-weight="700" >Термостат беседки</text>
+<text x="1216" y="380" text-anchor="middle" font-size="18" fill="#47539a" font-weight="600" >624_combo_besedka.js</text>
+<text x="1216" y="416" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >По воздуху задаёт цель пола.</text>
+<text x="1216" y="444" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >По полу решает, греть ли.</text>
+<text x="1216" y="479" text-anchor="middle" font-size="20" fill="#47539a" font-weight="600" >Отдельный Wiren Board</text>
+</g>
+<g data-from="s-local" data-to="s-paths">
+<path d="M524 501L524 533L224 533L224 559" stroke="#008476" stroke-width="3" fill="none" />
+<g transform="translate(224 559.5) rotate(90)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#008476" stroke-width="1.3" fill="#008476" transform="scale(0.88)"/>
+</g>
+</g>
+<g data-from="s-local" data-to="s-demand">
+<path d="M720 501L720 559" stroke="#47539a" stroke-width="3" fill="none" />
+<g transform="translate(720 559.5) rotate(90)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#47539a" stroke-width="1.3" fill="#47539a" transform="scale(0.88)"/>
+</g>
+</g>
+<g data-from="s-gazebo" data-to="s-demand">
+<path d="M1216 501L1216 533L912 533L912 559" stroke="#146fb0" stroke-width="3" fill="none" stroke-dasharray="7 7"/>
+<g transform="translate(912 559.5) rotate(90)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#146fb0" stroke-width="1.3" fill="#146fb0" transform="scale(0.88)"/>
+</g>
+</g>
+<rect x="288.31" y="520" width="153.38" height="25" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="365" y="539" text-anchor="middle" font-size="18" fill="#008476" font-weight="600" >Открыть петлю</text>
+<rect x="967.79" y="520" width="194.42" height="25" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="1065" y="539" text-anchor="middle" font-size="18" fill="#146fb0" font-weight="600" >Спрос 504 по MQTT</text>
+<g id="s-paths" role="group" aria-labelledby="s-paths-title" >
+<title id="s-paths-title">Открытие пути — hhm4_circuit.js, hhm4_wb_outputs.js</title>
+<desc>Для нового пуска по контурам 501–503 проверяется время открытия термопривода именно запрашивающей зоны. Для 504 и 505 выдержка на открытие не требуется. Наличие команды не является измерением расхода. Модули — hhm4_circuit.js, hhm4_wb_outputs.js.</desc>
+<rect x="46" y="567" width="356" height="178" rx="13" fill="#edf9f7" stroke="#81bfb4" stroke-width="1.9"/>
+<text x="224" y="603" text-anchor="middle" font-size="26" fill="#152e41" font-weight="700" >Приводы зон</text>
+<text x="224" y="633" text-anchor="middle" font-size="18" fill="#008476" font-weight="600" >hhm4_circuit.evaluatePaths</text>
+<text x="224" y="671" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >501–503 · ход привода 180 с</text>
+<text x="224" y="698" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >504 и 505 · без выдержки</text>
+<text x="224" y="725" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >на открытие петли</text>
+</g>
+<g id="s-demand" role="group" aria-labelledby="s-demand-title" >
+<title id="s-demand-title">Спрос каждого контура — hhm4_circuit.js</title>
+<desc>В контуре 501 три зоны паркета, в 502 девять зон плитки, в 503 шесть радиаторных зон дома, 504 получает один удалённый запрос беседки, 505 обслуживает хозблок. Хотя бы один положительный запрос даёт спрос контура. Если нет положительных запросов, но есть неизвестный, спрос остаётся неопределённым. Это отдельное состояние. Модули — hhm4_circuit.js.</desc>
+<rect x="460" y="567" width="520" height="178" rx="13" fill="#f1f5fe" stroke="#98acce" stroke-width="1.9"/>
+<text x="720" y="603" text-anchor="middle" font-size="26" fill="#152e41" font-weight="700" >Спрос каждого из пяти контуров</text>
+<text x="720" y="633" text-anchor="middle" font-size="18" fill="#47539a" font-weight="600" >hhm4_circuit.aggregateDemand</text>
+<text x="720" y="669" text-anchor="middle" font-size="22" fill="#152e41" font-weight="400" >Хотя бы одной зоне нужно тепло?</text>
+<text x="720" y="697" text-anchor="middle" font-size="22" fill="#152e41" font-weight="400" >Тогда весь контур запрашивает нагрев.</text>
+<text x="494" y="728" text-anchor="start" font-size="18" fill="#455f73" font-weight="700" >Зоны</text>
+<text x="602" y="728" text-anchor="middle" font-size="18" fill="#47539a" font-weight="600" >501 × 3</text>
+<path d="M642 713v17" stroke="#98acce" stroke-width="1.3" fill="none" />
+<text x="682" y="728" text-anchor="middle" font-size="18" fill="#47539a" font-weight="600" >502 × 9</text>
+<path d="M722 713v17" stroke="#98acce" stroke-width="1.3" fill="none" />
+<text x="762" y="728" text-anchor="middle" font-size="18" fill="#47539a" font-weight="600" >503 × 6</text>
+<path d="M802 713v17" stroke="#98acce" stroke-width="1.3" fill="none" />
+<text x="842" y="728" text-anchor="middle" font-size="18" fill="#47539a" font-weight="600" >504 × 1</text>
+<path d="M882 713v17" stroke="#98acce" stroke-width="1.3" fill="none" />
+<text x="922" y="728" text-anchor="middle" font-size="18" fill="#47539a" font-weight="600" >505 × 1</text>
+</g>
+<g data-from="s-demand" data-to="s-leader">
+<path d="M980 653L1030 653" stroke="#47539a" stroke-width="3" fill="none" />
+<g transform="translate(1030.5 653) rotate(0)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#47539a" stroke-width="1.3" fill="#47539a" transform="scale(0.88)"/>
+</g>
+</g>
+<g id="s-leader" role="group" aria-labelledby="s-leader-title" >
+<title id="s-leader-title">Ведущая зона внутри контура — hhm4_adaptation.js</title>
+<desc>Среди зон с корректными измерениями и активным спросом адаптация выбирает максимальную разность между уставкой и текущей температурой. При равенстве выбирается меньший идентификатор зоны. Модули — hhm4_adaptation.js.</desc>
+<rect x="1038" y="567" width="356" height="178" rx="13" fill="#ffffff" stroke="#ccd8df" stroke-width="1.9"/>
+<text x="1216" y="603" text-anchor="middle" font-size="26" fill="#152e41" font-weight="700" >Ведущая зона</text>
+<text x="1216" y="633" text-anchor="middle" font-size="18" fill="#47539a" font-weight="600" >hhm4_adaptation.selectZone</text>
+<text x="1216" y="671" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >Из зон, которым нужно тепло,</text>
+<text x="1216" y="698" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >выбираем ту, что сильнее</text>
+<text x="1216" y="725" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >всех отстаёт от уставки.</text>
+</g>
+<g data-from="s-leader" data-to="s-trend">
+<path d="M1216 745L1216 799" stroke="#47539a" stroke-width="3" fill="none" />
+<g transform="translate(1216 799.5) rotate(90)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#47539a" stroke-width="1.3" fill="#47539a" transform="scale(0.88)"/>
+</g>
+</g>
+<g data-from="s-demand" data-to="s-permit">
+<path d="M720 745L720 799" stroke="#47539a" stroke-width="3" fill="none" />
+<g transform="translate(720 799.5) rotate(90)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#47539a" stroke-width="1.3" fill="#47539a" transform="scale(0.88)"/>
+</g>
+</g>
+<g data-from="s-paths" data-to="s-permit">
+<path d="M402 694L431 694L431 860L452 860" stroke="#146fb0" stroke-width="3" fill="none" stroke-dasharray="7 7"/>
+<g transform="translate(452.5 860) rotate(0)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#146fb0" stroke-width="1.3" fill="#146fb0" transform="scale(0.88)"/>
+</g>
+</g>
+<g id="s-permit" role="group" aria-labelledby="s-permit-title" >
+<title id="s-permit-title">Допуски контура — hhm4_circuit.js, hhm4_protection.js, hhm4_manager.js, hhm4_new_core_policy.js</title>
+<desc>Спрос, готовность пути именно запрашивающей зоны и разрешение защит нужны для нового пуска насоса. Допуски насоса, горячего входа подмеса и запроса котлу проверяются раздельно. При отсутствии разрешения или отказе насоса контур не передаёт заявку на нагрев. Неопределённый спрос не допускает нового пуска. Модули — hhm4_circuit.js, hhm4_protection.js, hhm4_manager.js, hhm4_new_core_policy.js.</desc>
+<rect x="460" y="807" width="520" height="205" rx="13" fill="#fff5ef" stroke="#e6a68c" stroke-width="1.9"/>
+<text x="720" y="845" text-anchor="middle" font-size="26" fill="#152e41" font-weight="700" >Можно запустить контур?</text>
+<text x="720" y="875" text-anchor="middle" font-size="18" fill="#cf4b27" font-weight="600" >hhm4_circuit.step  ·  hhm4_protection</text>
+<text x="720" y="912" text-anchor="middle" font-size="22" fill="#152e41" font-weight="400" >Путь к нужной зоне открыт?</text>
+<text x="720" y="940" text-anchor="middle" font-size="22" fill="#152e41" font-weight="400" >Насос исправен? Что разрешают защиты?</text>
+<path d="M482 959H958" stroke="#e8c1ac" stroke-width="1.4" fill="none" />
+<text x="720" y="991" text-anchor="middle" font-size="20" fill="#cf4b27" font-weight="600" >Отдельные допуски на насос, подмес и котёл</text>
+</g>
+<g data-from="s-permit" data-to="s-pump">
+<path d="M460 913L410 913" stroke="#008476" stroke-width="3" fill="none" />
+<g transform="translate(409.5 913) rotate(180)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#008476" stroke-width="1.3" fill="#008476" transform="scale(0.88)"/>
+</g>
+</g>
+<g id="s-pump" role="group" aria-labelledby="s-pump-title" >
+<title id="s-pump-title">Насосы контуров — hhm4_circuit.js, hhm4_outputs.js, hhm4_new_core_wb_field.js</title>
+<desc>При разрешённом пуске контроллер выдаёт команду реле насоса. После снятия спроса заявка на тепло снимается. При безопасном пути у 501–504 возможен выбег до 120 секунд. У 505 выбега нет. Модули — hhm4_circuit.js, hhm4_outputs.js, hhm4_new_core_wb_field.js.</desc>
+<rect x="46" y="807" width="356" height="205" rx="13" fill="#edf9f7" stroke="#81bfb4" stroke-width="1.9"/>
+<text x="224" y="845" text-anchor="middle" font-size="26" fill="#152e41" font-weight="700" >Насосы 501–505</text>
+<text x="224" y="875" text-anchor="middle" font-size="19" fill="#008476" font-weight="600" >Релейные выходы A03</text>
+<text x="224" y="912" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >Реле включает насос.</text>
+<text x="224" y="938" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >Когда спрос снят, возможен</text>
+<text x="224" y="964" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >выбег до 120 с при открытом</text>
+<text x="224" y="990" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >пути. У 505 выбега нет.</text>
+</g>
+<g id="s-trend" role="group" aria-labelledby="s-trend-title" >
+<title id="s-trend-title">Адаптация температуры подачи — hhm4_adaptation_history.js, hhm4_adaptation.js, hhm4_manager.js</title>
+<desc>В AUTO алгоритм оценивает динамику нагрева ведущей зоны по истории фактического нагрева. Каждые 30 минут он может изменить рабочую температуру теплоносителя в пределах контура. Уставка помещения остаётся прежней. Модули — hhm4_adaptation_history.js, hhm4_adaptation.js, hhm4_manager.js.</desc>
+<rect x="1038" y="807" width="356" height="205" rx="13" fill="#ffffff" stroke="#ccd8df" stroke-width="1.9"/>
+<text x="1216" y="845" text-anchor="middle" font-size="26" fill="#152e41" font-weight="700" >Адаптация подачи</text>
+<text x="1216" y="875" text-anchor="middle" font-size="18" fill="#47539a" font-weight="600" >hhm4_adaptation_history</text>
+<text x="1216" y="912" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >Как быстро греется зона?</text>
+<text x="1216" y="938" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >История нагрева за 60 минут.</text>
+<text x="1216" y="964" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >Раз в 30 минут уточняем</text>
+<text x="1216" y="990" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >цель подачи контура.</text>
+</g>
+<g data-from="s-trend" data-to="s-targets">
+<path d="M1216 1012L1216 1044L912 1044L912 1072" stroke="#47539a" stroke-width="3" fill="none" />
+<g transform="translate(912 1072.5) rotate(90)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#47539a" stroke-width="1.3" fill="#47539a" transform="scale(0.88)"/>
+</g>
+</g>
+<rect x="1001.57" y="1032" width="132.85999999999999" height="25" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="1068" y="1051" text-anchor="middle" font-size="18" fill="#47539a" font-weight="600" >Цель подачи</text>
+<g data-from="s-permit" data-to="s-targets">
+<path d="M720 1012L720 1072" stroke="#cf4b27" stroke-width="3" fill="none" />
+<g transform="translate(720 1072.5) rotate(90)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#cf4b27" stroke-width="1.3" fill="#cf4b27" transform="scale(0.88)"/>
+</g>
+</g>
+<g data-from="s-permit" data-to="s-mixing">
+<path d="M460 983L432 983L432 1028L335 1028L335 1072" stroke="#cf4b27" stroke-width="3" fill="none" />
+<g transform="translate(335 1072.5) rotate(90)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#cf4b27" stroke-width="1.3" fill="#cf4b27" transform="scale(0.88)"/>
+</g>
+</g>
+<g data-from="s-trend" data-to="s-mixing">
+<path d="M912 1044L431 1044L431 1154L410 1154" stroke="#47539a" stroke-width="3" fill="none" />
+<g transform="translate(409.5 1154) rotate(180)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#47539a" stroke-width="1.3" fill="#47539a" transform="scale(0.88)"/>
+</g>
+</g>
+<circle cx="912" cy="1044" r="5.4" fill="#47539a" stroke="none" stroke-width="1"/>
+<rect x="710" y="1032" width="20" height="24" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<path d="M720 1031V1057" stroke="#cf4b27" stroke-width="3" fill="none" />
+<rect x="479.44" y="1032" width="143.12" height="25" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="551" y="1051" text-anchor="middle" font-size="18" fill="#47539a" font-weight="600" >Без прибавки</text>
+<g data-from="s-pump" data-to="s-mixing">
+<path d="M160 1012L160 1072" stroke="#146fb0" stroke-width="3" fill="none" stroke-dasharray="7 7"/>
+<g transform="translate(160 1072.5) rotate(90)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#146fb0" stroke-width="1.3" fill="#146fb0" transform="scale(0.88)"/>
+</g>
+</g>
+<g id="s-targets" role="group" aria-labelledby="s-targets-title" >
+<title id="s-targets-title">Рабочая температура и заявка к котлу — hhm4_source.js, hhm4_manager.js</title>
+<desc>Для разрешённого контура с командой на запуск насоса менеджер формирует запрос источнику. У прямых радиаторных контуров это рабочая температура воды. Для контуров с подмесом к ней прибавляется 10 K. Сам подмес получает исходную цель без прибавки. Модули — hhm4_source.js, hhm4_manager.js.</desc>
+<rect x="460" y="1080" width="520" height="207" rx="13" fill="#f1f5fe" stroke="#98acce" stroke-width="1.9"/>
+<text x="720" y="1118" text-anchor="middle" font-size="26" fill="#152e41" font-weight="700" >Заявка контура к котлу</text>
+<text x="720" y="1148" text-anchor="middle" font-size="18" fill="#47539a" font-weight="600" >hhm4_source.requestTarget</text>
+<text x="484" y="1190" text-anchor="start" font-size="22" fill="#152e41" font-weight="500" >Прямые 503 и 505</text>
+<text x="955" y="1190" text-anchor="end" font-size="22" fill="#47539a" font-weight="700" >Цель подачи</text>
+<path d="M484 1207H956" stroke="#98acce" stroke-width="1.2" fill="none" />
+<text x="484" y="1243" text-anchor="start" font-size="22" fill="#152e41" font-weight="500" >Подмес 501, 502, 504</text>
+<text x="955" y="1243" text-anchor="end" font-size="22" fill="#47539a" font-weight="700" >Цель + 10 К</text>
+<text x="720" y="1271" text-anchor="middle" font-size="18" fill="#455f73" font-weight="600" >В расчёт идут только разрешённые заявки</text>
+</g>
+<g id="s-mixing" role="group" aria-labelledby="s-mixing-title" >
+<title id="s-mixing-title">Регуляторы подмеса — hhm4_mixing.js, hhm4_ft_core.js</title>
+<desc>Для контуров 501, 502 и 504 регуляторы FT DR используют исходную рабочую цель подачи до прибавки для котла. При открытом пути, подтверждённом насосе и разрешённом горячем входе корректируют положение клапана по температуре смеси. В прямых радиаторных контурах 503 и 505 нет подмеса. Модули — hhm4_mixing.js, hhm4_ft_core.js.</desc>
+<rect x="46" y="1080" width="356" height="207" rx="13" fill="#edf9f7" stroke="#81bfb4" stroke-width="1.9"/>
+<text x="224" y="1118" text-anchor="middle" font-size="26" fill="#152e41" font-weight="700" >Три подмеса FT DR</text>
+<text x="224" y="1148" text-anchor="middle" font-size="18" fill="#008476" font-weight="600" >hhm4_mixing  ·  hhm4_ft_core</text>
+<text x="224" y="1186" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >Насос работает, подмес</text>
+<text x="224" y="1212" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >разрешён. По разнице между</text>
+<text x="224" y="1238" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >целью и температурой смеси</text>
+<text x="224" y="1264" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >меняем открытие клапана.</text>
+</g>
+<g data-from="s-mixing" data-to="s-valves">
+<path d="M157 1287L157 1339" stroke="#008476" stroke-width="3" fill="none" />
+<g transform="translate(157 1339.5) rotate(90)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#008476" stroke-width="1.3" fill="#008476" transform="scale(0.88)"/>
+</g>
+</g>
+<g data-from="s-valves" data-to="s-mixing">
+<path d="M291 1347L291 1295" stroke="#146fb0" stroke-width="3" fill="none" stroke-dasharray="6 6"/>
+<g transform="translate(291 1294.5) rotate(-90)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#146fb0" stroke-width="1.3" fill="#146fb0" transform="scale(0.88)"/>
+</g>
+</g>
+<g id="s-valves" role="group" aria-labelledby="s-valves-title" >
+<title id="s-valves-title">Обратная связь подмесов — hhm4_new_core_wb_field.js, hhm4_new_core_field_readback.js</title>
+<desc>A05 передаёт на клапаны сигнал 0–10 В. Контур 501 использует клапан 560 и датчик смеси 413, 502 — 561 и 415, 504 — 562 и 418. Результат виден на следующем измерении. Защита может запретить горячий вход независимо от разрешения насоса. Модули — hhm4_new_core_wb_field.js, hhm4_new_core_field_readback.js.</desc>
+<rect x="46" y="1347" width="356" height="235" rx="13" fill="#edf9f7" stroke="#81bfb4" stroke-width="1.9"/>
+<text x="224" y="1385" text-anchor="middle" font-size="26" fill="#152e41" font-weight="700" >Клапаны 0–10 В</text>
+<text x="224" y="1415" text-anchor="middle" font-size="18" fill="#008476" font-weight="600" >Выходы A05 и датчики смеси</text>
+<text x="115" y="1454" text-anchor="middle" font-size="18" fill="#455f73" font-weight="600" >Контур</text>
+<text x="224" y="1454" text-anchor="middle" font-size="18" fill="#455f73" font-weight="600" >Клапан</text>
+<text x="332" y="1454" text-anchor="middle" font-size="18" fill="#455f73" font-weight="600" >Датчик</text>
+<path d="M68 1467H380" stroke="#81bfb4" stroke-width="1.2" fill="none" />
+<text x="115" y="1497" text-anchor="middle" font-size="22" fill="#152e41" font-weight="600" >501</text>
+<text x="224" y="1497" text-anchor="middle" font-size="22" fill="#008476" font-weight="700" >560</text>
+<text x="332" y="1497" text-anchor="middle" font-size="22" fill="#146fb0" font-weight="700" >413</text>
+<text x="115" y="1528" text-anchor="middle" font-size="22" fill="#152e41" font-weight="600" >502</text>
+<text x="224" y="1528" text-anchor="middle" font-size="22" fill="#008476" font-weight="700" >561</text>
+<text x="332" y="1528" text-anchor="middle" font-size="22" fill="#146fb0" font-weight="700" >415</text>
+<text x="115" y="1559" text-anchor="middle" font-size="22" fill="#152e41" font-weight="600" >504</text>
+<text x="224" y="1559" text-anchor="middle" font-size="22" fill="#008476" font-weight="700" >562</text>
+<text x="332" y="1559" text-anchor="middle" font-size="22" fill="#146fb0" font-weight="700" >418</text>
+</g>
+<g data-from="s-targets" data-to="s-arbiter">
+<path d="M720 1287L720 1339" stroke="#47539a" stroke-width="3" fill="none" />
+<g transform="translate(720 1339.5) rotate(90)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#47539a" stroke-width="1.3" fill="#47539a" transform="scale(0.88)"/>
+</g>
+</g>
+<g id="s-arbiter" role="group" aria-labelledby="s-arbiter-title" >
+<title id="s-arbiter-title">Арбитр котла в AUTO — hhm4_source.js, hhm4_manager.js</title>
+<desc>Раз в 60 секунд арбитр рассматривает разрешённые заявки и выбирает ведущий контур по максимальной температуре запроса. При равенстве выигрывает первый в порядке перебора. Между плановыми пересчётами запросы могут сниматься. Если допущено не менее двух заявок, менеджер прибавляет к максимуму ещё 10 K. Итог ограничен диапазоном 30–80 °C. При отсутствии заявки в AUTO запрашивается ожидание по отоплению. ГВС работает отдельно. Модули — hhm4_source.js, hhm4_manager.js.</desc>
+<rect x="460" y="1347" width="520" height="235" rx="13" fill="#243b66" stroke="#243b66" stroke-width="1.9"/>
+<text x="720" y="1387" text-anchor="middle" font-size="26" fill="#ffffff" font-weight="700" >Арбитр выбирает ведущий контур</text>
+<text x="720" y="1419" text-anchor="middle" font-size="18" fill="#c5dcff" font-weight="600" >hhm4_source.arbitrate  ·  hhm4_manager.stepSource</text>
+<text x="720" y="1460" text-anchor="middle" font-size="21" fill="#ffffff" font-weight="400" >В AUTO ведёт контур с наибольшей заявкой.</text>
+<text x="720" y="1489" text-anchor="middle" font-size="21" fill="#ffffff" font-weight="400" >При двух и более заявках добавляем 10 К.</text>
+<path d="M485 1507H955" stroke="#6f86a9" stroke-width="1.5" fill="none" />
+<text x="720" y="1540" text-anchor="middle" font-size="23" fill="#ffffff" font-weight="700" >Уставка котла в пределах 30–80 °C</text>
+<text x="720" y="1567" text-anchor="middle" font-size="19" fill="#d7e8ff" font-weight="500" >Нет заявок — ожидание по отоплению</text>
+</g>
+<g id="s-example" role="group" aria-labelledby="s-example-title" >
+<title id="s-example-title">Пример расчёта в AUTO</title>
+<desc>Условный пример, а не телеметрия. Если пол под плиткой требует воду 45 °C, заявка к котлу составит 55 °C. Радиаторы дома запрашивают 70 °C и становятся ведущим контуром. При двух заявках задание котлу равно 80 °C. При снятии запроса пола останется 70 °C.</desc>
+<rect x="1038" y="1080" width="356" height="502" rx="13" fill="#f8fafc" stroke="#ccd8df" stroke-width="1.9"/>
+<text x="1216" y="1118" text-anchor="middle" font-size="25" fill="#152e41" font-weight="700" >Пример расчёта</text>
+<text x="1216" y="1148" text-anchor="middle" font-size="19" fill="#455f73" font-weight="600" >Два контура просят тепло</text>
+<text x="1062" y="1197" text-anchor="start" font-size="21" fill="#152e41" font-weight="600" >502  ·  Пол под плиткой</text>
+<text x="1062" y="1238" text-anchor="start" font-size="24" fill="#455f73" font-weight="400" >45 °C + 10 К</text>
+<text x="1370" y="1238" text-anchor="end" font-size="26" fill="#47539a" font-weight="700" >55 °C</text>
+<path d="M1062 1260H1370" stroke="#ccd8df" stroke-width="1.6" fill="none" />
+<text x="1062" y="1301" text-anchor="start" font-size="21" fill="#152e41" font-weight="600" >503  ·  Радиаторы дома</text>
+<text x="1062" y="1342" text-anchor="start" font-size="24" fill="#455f73" font-weight="400" >70 °C</text>
+<text x="1370" y="1342" text-anchor="end" font-size="26" fill="#47539a" font-weight="700" >70 °C</text>
+<path d="M1062 1364H1370" stroke="#ccd8df" stroke-width="1.6" fill="none" />
+<text x="1062" y="1406" text-anchor="start" font-size="22" fill="#152e41" font-weight="700" >Ведущий контур — 503</text>
+<text x="1062" y="1447" text-anchor="start" font-size="24" fill="#455f73" font-weight="400" >70 °C + 10 К</text>
+<text x="1370" y="1447" text-anchor="end" font-size="28" fill="#47539a" font-weight="700" >80 °C</text>
+<rect x="1056" y="1474" width="320" height="89" rx="8" fill="#f1f5fe" stroke="none" stroke-width="0"/>
+<text x="1216" y="1509" text-anchor="middle" font-size="21" fill="#47539a" font-weight="400" >Если пол прогрелся, остаётся</text>
+<text x="1216" y="1536" text-anchor="middle" font-size="21" fill="#47539a" font-weight="400" >одна заявка. Котлу — 70 °C.</text>
+</g>
+<g data-from="s-arbiter" data-to="s-ot">
+<path d="M720 1582L720 1634" stroke="#47539a" stroke-width="3" fill="none" />
+<g transform="translate(720 1634.5) rotate(90)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#47539a" stroke-width="1.3" fill="#47539a" transform="scale(0.88)"/>
+</g>
+</g>
+<g data-from="s-manual" data-to="s-ot">
+<path d="M402 1741L452 1741" stroke="#47539a" stroke-width="3" fill="none" />
+<g transform="translate(452.5 1741) rotate(0)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#47539a" stroke-width="1.3" fill="#47539a" transform="scale(0.88)"/>
+</g>
+</g>
+<g id="s-manual" role="group" aria-labelledby="s-manual-title" >
+<title id="s-manual-title">Ручное управление MANUAL — hhm4_mode.js, hhm4_source.js, hhm4_protection.js</title>
+<desc>В ручном режиме действуют явные задания вместо автоматического выбора уставки источника и адаптации. Защиты сохраняют свои полномочия. Модули — hhm4_mode.js, hhm4_source.js, hhm4_protection.js.</desc>
+<rect x="46" y="1642" width="356" height="182" rx="13" fill="#ffffff" stroke="#ccd8df" stroke-width="1.9"/>
+<text x="224" y="1680" text-anchor="middle" font-size="25" fill="#152e41" font-weight="700" >Ручной режим</text>
+<text x="224" y="1710" text-anchor="middle" font-size="18" fill="#47539a" font-weight="600" >hhm4_mode  ·  MANUAL</text>
+<text x="224" y="1748" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >Уставку задаёт оператор.</text>
+<text x="224" y="1774" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >Арбитр не участвует.</text>
+<text x="224" y="1800" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >Защиты действуют.</text>
+</g>
+<g id="s-ot" role="group" aria-labelledby="s-ot-title" >
+<title id="s-ot-title">Выдача задания через OpenTherm — hhm4_source.js, hhm4_outputs.js, hhm4_new_core_outputs.js, hhm4_wb_outputs.js, hhm4_new_core_wb_field.js, hhm4_new_core_field_readback.js, hhm4_new_core_wb_diagnostics.js</title>
+<desc>Решение источника проходит проверку защиты, связи и права записи. Выходной слой WB передаёт задание температуры и команду режима драйверу OpenTherm, затем проверяет прочитанное состояние. Этот же слой исполняет решения по насосам, приводам и клапанам. Модули — hhm4_source.js, hhm4_outputs.js, hhm4_new_core_outputs.js, hhm4_wb_outputs.js, hhm4_new_core_wb_field.js, hhm4_new_core_field_readback.js, hhm4_new_core_wb_diagnostics.js.</desc>
+<rect x="460" y="1642" width="520" height="182" rx="13" fill="#edf9f7" stroke="#81bfb4" stroke-width="1.9"/>
+<text x="720" y="1680" text-anchor="middle" font-size="26" fill="#152e41" font-weight="700" >Выдача задания по OpenTherm</text>
+<text x="720" y="1710" text-anchor="middle" font-size="19" fill="#008476" font-weight="600" >hhm4_source.decide  ·  hhm4_outputs</text>
+<text x="720" y="1748" text-anchor="middle" font-size="22" fill="#152e41" font-weight="400" >Есть связь, разрешение на запись</text>
+<text x="720" y="1774" text-anchor="middle" font-size="22" fill="#152e41" font-weight="400" >и допуск защиты? Тогда передаём</text>
+<text x="720" y="1800" text-anchor="middle" font-size="22" fill="#152e41" font-weight="400" >уставку и режим через драйвер WB.</text>
+</g>
+<g data-from="s-ot" data-to="s-boiler">
+<path d="M980 1732L1030 1732" stroke="#008476" stroke-width="3" fill="none" />
+<g transform="translate(1030.5 1732) rotate(0)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#008476" stroke-width="1.3" fill="#008476" transform="scale(0.88)"/>
+</g>
+</g>
+<g id="s-boiler" role="group" aria-labelledby="s-boiler-title" >
+<title id="s-boiler-title">Обратная связь газового котла</title>
+<desc>Автоматика котла регулирует горелку. Измеренная температура, модуляция и состояние возвращаются через OpenTherm и доступны для контроля и диагностики. В этой версии HHM 4.2 арбитр сравнивает заявки контуров. Процент модуляции не является критерием выбора ведущего контура. Электрокотёл вне управления HHM.</desc>
+<rect x="1038" y="1642" width="356" height="182" rx="13" fill="#edf9f7" stroke="#81bfb4" stroke-width="1.9"/>
+<text x="1216" y="1680" text-anchor="middle" font-size="26" fill="#152e41" font-weight="700" >Газовый котёл</text>
+<text x="1216" y="1710" text-anchor="middle" font-size="19" fill="#008476" font-weight="600" >OpenTherm</text>
+<text x="1216" y="1748" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >Сам регулирует горелку.</text>
+<text x="1216" y="1774" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >Возвращает температуру,</text>
+<text x="1216" y="1800" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >модуляцию и состояние.</text>
+</g>
+<g data-from="s-boiler" data-to="s-runtime">
+<path d="M1394 1732L1421 1732L1421 259L654 259L654 256" stroke="#146fb0" stroke-width="2.7" fill="none" stroke-dasharray="7 8"/>
+<g transform="translate(654 255.5) rotate(-90)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#146fb0" stroke-width="1.3" fill="#146fb0" transform="scale(0.88)"/>
+</g>
+</g>
+<g transform="translate(1422 895) rotate(-90)">
+<rect x="-157" y="-18" width="314" height="35" rx="0" fill="#ffffff" stroke="none" stroke-width="1.5"/>
+<text x="0" y="6" text-anchor="middle" font-size="18" fill="#146fb0" font-weight="600" >Ответ котла на входы WB</text>
+</g>
+<rect x="0" y="1873" width="1440" height="709" rx="0" fill="#faf8fc" stroke="none" stroke-width="1.5"/>
+<path d="M0 1873H1440" stroke="#d3c6de" stroke-width="1.8" fill="none" />
+<text x="46" y="1932" text-anchor="start" font-size="37" fill="#152e41" font-weight="700" >Центр уведомлений</text>
+<text x="1394" y="1928" text-anchor="end" font-size="19" fill="#8b4d9d" font-weight="700" >ОТДЕЛЬНЫЙ СКРИПТ  /  101</text>
+<g id="s-events" role="group" aria-labelledby="s-events-title" >
+<title id="s-events-title">Данные после расчёта HHM — 500_hhm4_operation.js, nl_hhm4_progress.js, nl_hhm4_zone_notifications.js</title>
+<desc>После завершения цикла 500 передаёт его результат наблюдателям. Выбор профиля и последующее достижение целей являются разными событиями. Регистрация и доставка событий не управляют контурами. Модули — 500_hhm4_operation.js, nl_hhm4_progress.js, nl_hhm4_zone_notifications.js.</desc>
+<rect x="46" y="1967" width="884" height="70" rx="13" fill="#ffffff" stroke="#c3a3cf" stroke-width="1.9"/>
+<text x="488" y="2011" text-anchor="middle" font-size="24" fill="#152e41" font-weight="700" >500_hhm4_operation.js  ·  Результат цикла HHM</text>
+</g>
+<g id="s-monitor" role="group" aria-labelledby="s-monitor-title" >
+<title id="s-monitor-title">Независимые входы уведомлений — nl_wb_power_evidence.js, nl_power_source_adapter.js, nl_ups_battery_source.js, nl_wb_power_observer.js, nl_group_supply_adapter.js, nl_boiler_diagnostic_adapter.js</title>
+<desc>У Центра есть собственные наблюдатели питания, ИБП, давления и диагностики газового котла. Они читают своё состояние с WB. Изменения состояния проходят через общую политику уведомлений. Модули — nl_wb_power_evidence.js, nl_power_source_adapter.js, nl_ups_battery_source.js, nl_wb_power_observer.js, nl_group_supply_adapter.js, nl_boiler_diagnostic_adapter.js.</desc>
+<rect x="984" y="1967" width="410" height="70" rx="13" fill="#ffffff" stroke="#c3a3cf" stroke-width="1.9"/>
+<text x="1189" y="2011" text-anchor="middle" font-size="24" fill="#152e41" font-weight="700" >Сигналы Wiren Board</text>
+</g>
+<g data-from="s-events" data-to="s-facts">
+<path d="M252 2037L252 2076" stroke="#8b4d9d" stroke-width="3" fill="none" />
+<g transform="translate(252 2076.5) rotate(90)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#8b4d9d" stroke-width="1.3" fill="#8b4d9d" transform="scale(0.88)"/>
+</g>
+</g>
+<g data-from="s-events" data-to="s-alarms">
+<path d="M724 2037L724 2076" stroke="#8b4d9d" stroke-width="3" fill="none" />
+<g transform="translate(724 2076.5) rotate(90)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#8b4d9d" stroke-width="1.3" fill="#8b4d9d" transform="scale(0.88)"/>
+</g>
+</g>
+<g data-from="s-monitor" data-to="s-alarmswb">
+<path d="M1189 2037L1189 2076" stroke="#8b4d9d" stroke-width="3" fill="none" />
+<g transform="translate(1189 2076.5) rotate(90)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#8b4d9d" stroke-width="1.3" fill="#8b4d9d" transform="scale(0.88)"/>
+</g>
+</g>
+<g id="s-facts" role="group" aria-labelledby="s-facts-title" >
+<title id="s-facts-title">Выбор и достижение режима — nl_hhm4_progress.js, hhm4_profile_progress.js</title>
+<desc>Скрипт 101 различает выбор профиля по сохранённой настройке и ответу беседки по MQTT и достижение температурных целей. HHM записывает факты о прогреве по контурам и по объекту в общее хранилище profileFacts. Отслеживается 21 цель для 20 термостатов, в том числе воздух и пол беседки. Скрипт 101 сверяет цикл, профиль и подтверждение контроллера 624. Запись о доставке исключает повтор одного и того же события. Модули — nl_hhm4_progress.js, hhm4_profile_progress.js.</desc>
+<rect x="46" y="2084" width="412" height="190" rx="13" fill="#ffffff" stroke="#c3a3cf" stroke-width="1.9"/>
+<text x="252" y="2122" text-anchor="middle" font-size="25" fill="#152e41" font-weight="700" >Профиль и прогрев</text>
+<text x="252" y="2152" text-anchor="middle" font-size="19" fill="#8b4d9d" font-weight="600" >nl_hhm4_progress</text>
+<text x="252" y="2190" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >Выбор режима и ответ беседки.</text>
+<text x="252" y="2217" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >Прогрев проверяем по 21 цели</text>
+<text x="252" y="2244" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >по контурам и по всему объекту.</text>
+</g>
+<g id="s-alarms" role="group" aria-labelledby="s-alarms-title" >
+<title id="s-alarms-title">Сигналы зон по MQTT — nl_hhm4_zone_notifications.js</title>
+<desc>После расчёта HHM публикует 19 локальных состояний недогрева и три состояния защиты паркета. Удалённый термостат беседки не входит в эти 22 сигнала. Модули — nl_hhm4_zone_notifications.js.</desc>
+<rect x="518" y="2084" width="412" height="190" rx="13" fill="#ffffff" stroke="#c3a3cf" stroke-width="1.9"/>
+<text x="724" y="2122" text-anchor="middle" font-size="25" fill="#152e41" font-weight="700" >Тревоги зон</text>
+<text x="724" y="2152" text-anchor="middle" font-size="19" fill="#8b4d9d" font-weight="600" >nl_hhm4_zone_notifications</text>
+<text x="724" y="2190" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >19 местных зон — недогрев.</text>
+<text x="724" y="2217" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >3 зоны паркета — превышение</text>
+<text x="724" y="2244" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >температуры пола.</text>
+</g>
+<g id="s-alarmswb" role="group" aria-labelledby="s-alarmswb-title" >
+<title id="s-alarmswb-title">События оборудования — nl_wb_power_observer.js, nl_boiler_diagnostic_adapter.js</title>
+<desc>Центр отслеживает события электропитания и оборудования отдельно от данных HHM. Общие правила доставки применяются с учётом типа события и адресата. Модули — nl_wb_power_observer.js, nl_boiler_diagnostic_adapter.js.</desc>
+<rect x="984" y="2084" width="410" height="190" rx="13" fill="#ffffff" stroke="#c3a3cf" stroke-width="1.9"/>
+<text x="1189" y="2122" text-anchor="middle" font-size="25" fill="#152e41" font-weight="700" >События оборудования</text>
+<text x="1189" y="2152" text-anchor="middle" font-size="19" fill="#8b4d9d" font-weight="600" >Наблюдатели Центра</text>
+<text x="1189" y="2190" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >Состояние сети и ИБП,</text>
+<text x="1189" y="2217" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >авария газового котла,</text>
+<text x="1189" y="2244" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >низкое давление в системе.</text>
+</g>
+<g data-from="s-facts" data-to="s-center">
+<path d="M132 2274L132 2355" stroke="#8b4d9d" stroke-width="3" fill="none" />
+<g transform="translate(132 2355.5) rotate(90)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#8b4d9d" stroke-width="1.3" fill="#8b4d9d" transform="scale(0.88)"/>
+</g>
+</g>
+<g data-from="s-facts" data-to="s-center">
+<path d="M353 2274L353 2355" stroke="#8b4d9d" stroke-width="3" fill="none" />
+<g transform="translate(353 2355.5) rotate(90)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#8b4d9d" stroke-width="1.3" fill="#8b4d9d" transform="scale(0.88)"/>
+</g>
+</g>
+<g data-from="s-alarms" data-to="s-center">
+<path d="M724 2274L724 2355" stroke="#8b4d9d" stroke-width="3" fill="none" />
+<g transform="translate(724 2355.5) rotate(90)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#8b4d9d" stroke-width="1.3" fill="#8b4d9d" transform="scale(0.88)"/>
+</g>
+</g>
+<g data-from="s-alarmswb" data-to="s-center">
+<path d="M1189 2274L1189 2314L896 2314L896 2355" stroke="#8b4d9d" stroke-width="3" fill="none" />
+<g transform="translate(896 2355.5) rotate(90)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#8b4d9d" stroke-width="1.3" fill="#8b4d9d" transform="scale(0.88)"/>
+</g>
+</g>
+<rect x="49" y="2302" width="166" height="32" rx="0" fill="#faf8fc" stroke="none" stroke-width="1.5"/>
+<text x="132" y="2324" text-anchor="middle" font-size="19" fill="#8b4d9d" font-weight="600" >Выбор · MQTT</text>
+<rect x="245.5" y="2302" width="215" height="32" rx="0" fill="#faf8fc" stroke="none" stroke-width="1.5"/>
+<text x="353" y="2324" text-anchor="middle" font-size="19" fill="#8b4d9d" font-weight="600" >Цели · profileFacts</text>
+<rect x="610" y="2302" width="228" height="32" rx="0" fill="#faf8fc" stroke="none" stroke-width="1.5"/>
+<text x="724" y="2324" text-anchor="middle" font-size="19" fill="#8b4d9d" font-weight="600" >MQTT · 22 сигнала</text>
+<rect x="937.5" y="2298" width="205" height="32" rx="0" fill="#faf8fc" stroke="none" stroke-width="1.5"/>
+<text x="1040" y="2320" text-anchor="middle" font-size="19" fill="#8b4d9d" font-weight="600" >Состояния WB</text>
+<g id="s-center" role="group" aria-labelledby="s-center-title" >
+<title id="s-center-title">Центр уведомлений 101 — 101_notification_power_pilot.js, nl_registry_v2_review.js, nl_local_policy_runtime.js, nl_local_policy_apply.js, nl_customer_directory.js, nl_ivolga_accumulated_state_admission.js, nl_wb_policy_wakeup.js, nl_event_dispatcher.js, nl_message_renderer.js, nl_message_text_runtime.js, nl_wb_async_dispatch.js, nl_wb_native_sender.js</title>
+<desc>Проверяет актуальность события, подавляет повторы, учитывает маршруты и роли получателей. Выбор режима и факт достижения идут через общий маршрут событий отопления. Центр формирует текст и ставит сообщение в очередь. Команды на оборудование отопления из этой ветви не поступают. Модули — 101_notification_power_pilot.js, nl_registry_v2_review.js, nl_local_policy_runtime.js, nl_local_policy_apply.js, nl_customer_directory.js, nl_ivolga_accumulated_state_admission.js, nl_wb_policy_wakeup.js, nl_event_dispatcher.js, nl_message_renderer.js, nl_message_text_runtime.js, nl_wb_async_dispatch.js, nl_wb_native_sender.js.</desc>
+<rect x="46" y="2363" width="956" height="176" rx="13" fill="#f8f3fb" stroke="#c3a3cf" stroke-width="1.9"/>
+<text x="72" y="2405" text-anchor="start" font-size="26" fill="#8b4d9d" font-weight="700" >101_notification_power_pilot.js</text>
+<text x="978" y="2404" text-anchor="end" font-size="18" fill="#8b4d9d" font-weight="700" >ЦЕНТР УВЕДОМЛЕНИЙ</text>
+<path d="M72 2424H976" stroke="#d8c6e4" stroke-width="1.5" fill="none" />
+<text x="204" y="2468" text-anchor="middle" font-size="23" fill="#152e41" font-weight="700" >Проверка</text>
+<text x="204" y="2505" text-anchor="middle" font-size="20" fill="#455f73" font-weight="500" >Актуальность и повторы</text>
+<text x="520" y="2468" text-anchor="middle" font-size="23" fill="#152e41" font-weight="700" >Маршрут</text>
+<text x="520" y="2505" text-anchor="middle" font-size="20" fill="#455f73" font-weight="500" >Кому отправить</text>
+<text x="831" y="2468" text-anchor="middle" font-size="23" fill="#152e41" font-weight="700" >Доставка</text>
+<text x="831" y="2505" text-anchor="middle" font-size="20" fill="#455f73" font-weight="500" >Текст и очередь</text>
+<path d="M351 2477 L391 2477" stroke="#8b4d9d" stroke-width="3" fill="none" />
+<g transform="translate(391 2477) rotate(0)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#8b4d9d" stroke-width="1.3" fill="#8b4d9d" transform="scale(0.88)"/>
+</g>
+<path d="M648 2477 L688 2477" stroke="#8b4d9d" stroke-width="3" fill="none" />
+<g transform="translate(688 2477) rotate(0)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#8b4d9d" stroke-width="1.3" fill="#8b4d9d" transform="scale(0.88)"/>
+</g>
+</g>
+<g data-from="s-center" data-to="s-max">
+<path d="M1002 2451L1054 2451" stroke="#8b4d9d" stroke-width="3" fill="none" />
+<g transform="translate(1054.5 2451) rotate(0)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#8b4d9d" stroke-width="1.3" fill="#8b4d9d" transform="scale(0.88)"/>
+</g>
+</g>
+<g id="s-max" role="group" aria-labelledby="s-max-title" >
+<title id="s-max-title">Сообщения в MAX</title>
+<desc>Владелец и инженер получают сообщения согласно назначенным маршрутам. Получение уведомления не является командой котлу.</desc>
+<rect x="1062" y="2363" width="332" height="176" rx="13" fill="#694080" stroke="#694080" stroke-width="1.9"/>
+<text x="1228" y="2425" text-anchor="middle" font-size="34" fill="#ffffff" font-weight="700" >MAX</text>
+<text x="1228" y="2467" text-anchor="middle" font-size="21" fill="#ffffff" font-weight="400" >Владелец или инженер</text>
+<text x="1228" y="2496" text-anchor="middle" font-size="21" fill="#ffffff" font-weight="400" >по правилам доставки</text>
+</g>
+<path d="M0 2582H1440" stroke="#d3c6de" stroke-width="1.6" fill="none" />
+<text x="46" y="2643" text-anchor="start" font-size="35" fill="#152e41" font-weight="700" >Параллельные скрипты котельной</text>
+<text x="1394" y="2638" text-anchor="end" font-size="19" fill="#455f73" font-weight="700" >ВНЕ АРБИТРА ОТОПЛЕНИЯ</text>
+<path d="M46 2670H1394" stroke="#ccd8df" stroke-width="1.3" fill="none" />
+<path d="M46 2751H1394" stroke="#ccd8df" stroke-width="1.3" fill="none" />
+<path d="M46 2832H1394" stroke="#ccd8df" stroke-width="1.3" fill="none" />
+<path d="M46 2913H1394" stroke="#ccd8df" stroke-width="1.3" fill="none" />
+<g id="s-makeup" role="group" aria-labelledby="s-makeup-title" >
+<title id="s-makeup-title">Подпитка — 507_Pressure_makeup.js</title>
+<desc>Отдельное правило контролирует давление, проверяет разрешающие условия и импульсно управляет клапаном подпитки 507. После паузы давление оценивается снова. Модули — 507_Pressure_makeup.js.</desc>
+<text x="46" y="2705" text-anchor="start" font-size="22" fill="#152e41" font-weight="700" >Подпитка</text>
+<text x="46" y="2732" text-anchor="start" font-size="18" fill="#455f73" font-weight="500" >507_Pressure_makeup.js</text>
+<text x="530" y="2705" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >Давление 421</text>
+<text x="530" y="2732" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >и допуски подпитки</text>
+<text x="884" y="2705" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >Клапан открыт 3 с,</text>
+<text x="884" y="2732" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >затем пауза 20 с</text>
+<text x="1239" y="2705" text-anchor="middle" font-size="21" fill="#008476" font-weight="400" >Повторная проверка</text>
+<text x="1239" y="2732" text-anchor="middle" font-size="21" fill="#008476" font-weight="400" >или блокировка</text>
+<path d="M682 2711 L725 2711" stroke="#008476" stroke-width="3" fill="none" />
+<g transform="translate(725 2711) rotate(0)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#008476" stroke-width="1.3" fill="#008476" transform="scale(0.88)"/>
+</g>
+<path d="M1038 2711 L1081 2711" stroke="#008476" stroke-width="3" fill="none" />
+<g transform="translate(1081 2711) rotate(0)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#008476" stroke-width="1.3" fill="#008476" transform="scale(0.88)"/>
+</g>
+</g>
+<g id="s-dhw" role="group" aria-labelledby="s-dhw-title" >
+<title id="s-dhw-title">Рециркуляция ГВС — 690_DHW_Circulation.js</title>
+<desc>Активность в доме продлевает общий таймер для двух насосов рециркуляции ГВС. Нагревом воды в бойлере управляет сам котёл. Модули — 690_DHW_Circulation.js.</desc>
+<text x="46" y="2786" text-anchor="start" font-size="22" fill="#152e41" font-weight="700" >Рециркуляция ГВС</text>
+<text x="46" y="2813" text-anchor="start" font-size="18" fill="#455f73" font-weight="500" >690_DHW_Circulation.js</text>
+<text x="530" y="2786" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >Свет или движение</text>
+<text x="530" y="2813" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >в доме</text>
+<text x="884" y="2786" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >Общий таймер на 24 ч</text>
+<text x="884" y="2813" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >с продлением</text>
+<text x="1239" y="2786" text-anchor="middle" font-size="21" fill="#008476" font-weight="400" >Насосы рециркуляции</text>
+<text x="1239" y="2813" text-anchor="middle" font-size="21" fill="#008476" font-weight="400" >дома и беседки</text>
+<path d="M682 2792 L725 2792" stroke="#008476" stroke-width="3" fill="none" />
+<g transform="translate(725 2792) rotate(0)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#008476" stroke-width="1.3" fill="#008476" transform="scale(0.88)"/>
+</g>
+<path d="M1038 2792 L1081 2792" stroke="#008476" stroke-width="3" fill="none" />
+<g transform="translate(1081 2792) rotate(0)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#008476" stroke-width="1.3" fill="#008476" transform="scale(0.88)"/>
+</g>
+</g>
+<g id="s-diagnostics" role="group" aria-labelledby="s-diagnostics-title" >
+<title id="s-diagnostics-title">Диагностика — 600_Heat_diagnostics.js</title>
+<desc>Скрипт вычисляет перепады температур по показаниям датчиков и обновляет индикацию. На выбор ведущего контура не влияет. Модули — 600_Heat_diagnostics.js.</desc>
+<text x="46" y="2867" text-anchor="start" font-size="22" fill="#152e41" font-weight="700" >Диагностика</text>
+<text x="46" y="2894" text-anchor="start" font-size="18" fill="#455f73" font-weight="500" >600_Heat_diagnostics.js</text>
+<text x="530" y="2867" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >Температуры воды</text>
+<text x="530" y="2894" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >с датчиков 411–420</text>
+<text x="884" y="2867" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >Перепад температур</text>
+<text x="884" y="2894" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >подачи и обратки</text>
+<text x="1239" y="2867" text-anchor="middle" font-size="21" fill="#146fb0" font-weight="400" >Индикация на панели</text>
+<text x="1239" y="2894" text-anchor="middle" font-size="21" fill="#146fb0" font-weight="400" >без команд котлу</text>
+<path d="M682 2873 L725 2873" stroke="#146fb0" stroke-width="3" fill="none" />
+<g transform="translate(725 2873) rotate(0)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#146fb0" stroke-width="1.3" fill="#146fb0" transform="scale(0.88)"/>
+</g>
+<path d="M1038 2873 L1081 2873" stroke="#146fb0" stroke-width="3" fill="none" />
+<g transform="translate(1081 2873) rotate(0)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#146fb0" stroke-width="1.3" fill="#146fb0" transform="scale(0.88)"/>
+</g>
+</g>
+<g id="s-power" role="group" aria-labelledby="s-power-title" >
+<title id="s-power-title">Контроль питания — 100_power_monitor.js, system.js</title>
+<desc>Скрипт питания контролирует сеть и ИБП, подавляет вторичные тревоги при потере питания и использует отдельный канал SMS. Доставка в MAX выполняется скриптом 101. Модули — 100_power_monitor.js, system.js.</desc>
+<text x="46" y="2948" text-anchor="start" font-size="22" fill="#152e41" font-weight="700" >Контроль питания</text>
+<text x="46" y="2975" text-anchor="start" font-size="18" fill="#455f73" font-weight="500" >100_power_monitor.js</text>
+<text x="530" y="2948" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >Сеть и ИБП 1</text>
+<text x="530" y="2975" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >котельной</text>
+<text x="884" y="2948" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >При потере питания</text>
+<text x="884" y="2975" text-anchor="middle" font-size="21" fill="#152e41" font-weight="400" >подавляет лишние тревоги</text>
+<text x="1239" y="2948" text-anchor="middle" font-size="21" fill="#8b4d9d" font-weight="400" >Отдельный путь SMS</text>
+<text x="1239" y="2975" text-anchor="middle" font-size="21" fill="#8b4d9d" font-weight="400" >через system.js</text>
+<path d="M682 2954 L725 2954" stroke="#8b4d9d" stroke-width="3" fill="none" />
+<g transform="translate(725 2954) rotate(0)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#8b4d9d" stroke-width="1.3" fill="#8b4d9d" transform="scale(0.88)"/>
+</g>
+<path d="M1038 2954 L1081 2954" stroke="#8b4d9d" stroke-width="3" fill="none" />
+<g transform="translate(1081 2954) rotate(0)">
+<path d="M-8 -7 L7 0 L-8 7Z" stroke="#8b4d9d" stroke-width="1.3" fill="#8b4d9d" transform="scale(0.88)"/>
+</g>
+</g>
+</svg>
+<figcaption>
+<h2>Иволга · Как скрипты управляют отоплением</h2>
+<p>Wiren Board, менеджер отопления HHM 4.2. В AUTO термостаты запрашивают тепло для своих зон. Контуры объединяют спрос, проверяют открытие петель и защиты, запускают насосы. Адаптация выбирает ведущую зону для расчёта температуры воды. Арбитр выбирает ведущий контур по наибольшей разрешённой заявке. Через OpenTherm газовый котёл получает уставку и режим. Скрипт 101 обрабатывает события отдельно от управления. Подпитка, рециркуляция ГВС, индикация и контроль питания работают параллельно.</p>
+<p><strong>Цикл на контроллере котельной.</strong> 500 запускает объектную конфигурацию Иволги. Модуль host читает входы WB и MQTT, проверяет состояние устройств и связывает интерфейс с логикой. Runner передаёт снимок входов менеджеру. Менеджер вычисляет решения, а запись и проверка выходов выполняются отдельными модулями. Внутренние стрелки показывают зависимости в одном цикле расчёта. Модули — 500_hhm4_operation.js, hhm4_wb_operation.js, hhm4_ivolga.js, hhm4_new_core_design.js, hhm4_new_core_wb_host.js, hhm4_new_core_wb_ui.js, hhm4_wb_inputs.js, hhm4_inputs.js, hhm4_new_core_inputs.js, hhm4_new_core_policy.js, hhm4_runner.js, hhm4_manager.js.</p>
+<p><strong>Профили отопления.</strong> Пользователь выбирает профиль через интерфейс. Менеджер один раз записывает локальные уставки и передаёт выбранный режим контроллеру беседки. Профиль помещений и способ управления AUTO или MANUAL задаются раздельно. Модули — hhm4_heating_profiles.js, hhm4_mode.js, hhm4_new_core_wb_ui.js.</p>
+<p><strong>19 местных термостатов.</strong> Термостаты получают действующие уставки и показания датчиков пола или воздуха. В пределах гистерезиса сохраняют предыдущее решение. Каждый термостат передаёт спрос своей зоне и, при наличии привода, команду на петлю. Плановый пересчёт раз в 60 секунд. Модули — hhm4_thermostat.js, hhm4_manager.js.</p>
+<p><strong>Термостат беседки.</strong> Отдельный контроллер использует температуру воздуха для выбора цели пола. Датчик пола определяет спрос. Контроллер подтверждает профиль и возвращает температуры и запрос контура 504 по MQTT. Насос и клапан остаются под управлением котельной. При подтверждённой потере связи в AUTO предусмотрена резервная цель воды 30 °C при сохранении защит. Модули — 624_combo_besedka.js, HHM3Wire.js, HHM3Config.js, HHM3Runtime.js.</p>
+<p><strong>Открытие пути.</strong> Для нового пуска по контурам 501–503 проверяется время открытия термопривода именно запрашивающей зоны. Для 504 и 505 выдержка на открытие не требуется. Наличие команды не является измерением расхода. Модули — hhm4_circuit.js, hhm4_wb_outputs.js.</p>
+<p><strong>Спрос каждого контура.</strong> В контуре 501 три зоны паркета, в 502 девять зон плитки, в 503 шесть радиаторных зон дома, 504 получает один удалённый запрос беседки, 505 обслуживает хозблок. Хотя бы один положительный запрос даёт спрос контура. Если нет положительных запросов, но есть неизвестный, спрос остаётся неопределённым. Это отдельное состояние. Модули — hhm4_circuit.js.</p>
+<p><strong>Ведущая зона внутри контура.</strong> Среди зон с корректными измерениями и активным спросом адаптация выбирает максимальную разность между уставкой и текущей температурой. При равенстве выбирается меньший идентификатор зоны. Модули — hhm4_adaptation.js.</p>
+<p><strong>Допуски контура.</strong> Спрос, готовность пути именно запрашивающей зоны и разрешение защит нужны для нового пуска насоса. Допуски насоса, горячего входа подмеса и запроса котлу проверяются раздельно. При отсутствии разрешения или отказе насоса контур не передаёт заявку на нагрев. Неопределённый спрос не допускает нового пуска. Модули — hhm4_circuit.js, hhm4_protection.js, hhm4_manager.js, hhm4_new_core_policy.js.</p>
+<p><strong>Насосы контуров.</strong> При разрешённом пуске контроллер выдаёт команду реле насоса. После снятия спроса заявка на тепло снимается. При безопасном пути у 501–504 возможен выбег до 120 секунд. У 505 выбега нет. Модули — hhm4_circuit.js, hhm4_outputs.js, hhm4_new_core_wb_field.js.</p>
+<p><strong>Адаптация температуры подачи.</strong> В AUTO алгоритм оценивает динамику нагрева ведущей зоны по истории фактического нагрева. Каждые 30 минут он может изменить рабочую температуру теплоносителя в пределах контура. Уставка помещения остаётся прежней. Модули — hhm4_adaptation_history.js, hhm4_adaptation.js, hhm4_manager.js.</p>
+<p><strong>Рабочая температура и заявка к котлу.</strong> Для разрешённого контура с командой на запуск насоса менеджер формирует запрос источнику. У прямых радиаторных контуров это рабочая температура воды. Для контуров с подмесом к ней прибавляется 10 K. Сам подмес получает исходную цель без прибавки. Модули — hhm4_source.js, hhm4_manager.js.</p>
+<p><strong>Регуляторы подмеса.</strong> Для контуров 501, 502 и 504 регуляторы FT DR используют исходную рабочую цель подачи до прибавки для котла. При открытом пути, подтверждённом насосе и разрешённом горячем входе корректируют положение клапана по температуре смеси. В прямых радиаторных контурах 503 и 505 нет подмеса. Модули — hhm4_mixing.js, hhm4_ft_core.js.</p>
+<p><strong>Обратная связь подмесов.</strong> A05 передаёт на клапаны сигнал 0–10 В. Контур 501 использует клапан 560 и датчик смеси 413, 502 — 561 и 415, 504 — 562 и 418. Результат виден на следующем измерении. Защита может запретить горячий вход независимо от разрешения насоса. Модули — hhm4_new_core_wb_field.js, hhm4_new_core_field_readback.js.</p>
+<p><strong>Арбитр котла в AUTO.</strong> Раз в 60 секунд арбитр рассматривает разрешённые заявки и выбирает ведущий контур по максимальной температуре запроса. При равенстве выигрывает первый в порядке перебора. Между плановыми пересчётами запросы могут сниматься. Если допущено не менее двух заявок, менеджер прибавляет к максимуму ещё 10 K. Итог ограничен диапазоном 30–80 °C. При отсутствии заявки в AUTO запрашивается ожидание по отоплению. ГВС работает отдельно. Модули — hhm4_source.js, hhm4_manager.js.</p>
+<p><strong>Пример расчёта в AUTO.</strong> Условный пример, а не телеметрия. Если пол под плиткой требует воду 45 °C, заявка к котлу составит 55 °C. Радиаторы дома запрашивают 70 °C и становятся ведущим контуром. При двух заявках задание котлу равно 80 °C. При снятии запроса пола останется 70 °C.</p>
+<p><strong>Ручное управление MANUAL.</strong> В ручном режиме действуют явные задания вместо автоматического выбора уставки источника и адаптации. Защиты сохраняют свои полномочия. Модули — hhm4_mode.js, hhm4_source.js, hhm4_protection.js.</p>
+<p><strong>Выдача задания через OpenTherm.</strong> Решение источника проходит проверку защиты, связи и права записи. Выходной слой WB передаёт задание температуры и команду режима драйверу OpenTherm, затем проверяет прочитанное состояние. Этот же слой исполняет решения по насосам, приводам и клапанам. Модули — hhm4_source.js, hhm4_outputs.js, hhm4_new_core_outputs.js, hhm4_wb_outputs.js, hhm4_new_core_wb_field.js, hhm4_new_core_field_readback.js, hhm4_new_core_wb_diagnostics.js.</p>
+<p><strong>Обратная связь газового котла.</strong> Автоматика котла регулирует горелку. Измеренная температура, модуляция и состояние возвращаются через OpenTherm и доступны для контроля и диагностики. В этой версии HHM 4.2 арбитр сравнивает заявки контуров. Процент модуляции не является критерием выбора ведущего контура. Электрокотёл вне управления HHM.</p>
+<p><strong>Данные после расчёта HHM.</strong> После завершения цикла 500 передаёт его результат наблюдателям. Выбор профиля и последующее достижение целей являются разными событиями. Регистрация и доставка событий не управляют контурами. Модули — 500_hhm4_operation.js, nl_hhm4_progress.js, nl_hhm4_zone_notifications.js.</p>
+<p><strong>Независимые входы уведомлений.</strong> У Центра есть собственные наблюдатели питания, ИБП, давления и диагностики газового котла. Они читают своё состояние с WB. Изменения состояния проходят через общую политику уведомлений. Модули — nl_wb_power_evidence.js, nl_power_source_adapter.js, nl_ups_battery_source.js, nl_wb_power_observer.js, nl_group_supply_adapter.js, nl_boiler_diagnostic_adapter.js.</p>
+<p><strong>Выбор и достижение режима.</strong> Скрипт 101 различает выбор профиля по сохранённой настройке и ответу беседки по MQTT и достижение температурных целей. HHM записывает факты о прогреве по контурам и по объекту в общее хранилище profileFacts. Отслеживается 21 цель для 20 термостатов, в том числе воздух и пол беседки. Скрипт 101 сверяет цикл, профиль и подтверждение контроллера 624. Запись о доставке исключает повтор одного и того же события. Модули — nl_hhm4_progress.js, hhm4_profile_progress.js.</p>
+<p><strong>Сигналы зон по MQTT.</strong> После расчёта HHM публикует 19 локальных состояний недогрева и три состояния защиты паркета. Удалённый термостат беседки не входит в эти 22 сигнала. Модули — nl_hhm4_zone_notifications.js.</p>
+<p><strong>События оборудования.</strong> Центр отслеживает события электропитания и оборудования отдельно от данных HHM. Общие правила доставки применяются с учётом типа события и адресата. Модули — nl_wb_power_observer.js, nl_boiler_diagnostic_adapter.js.</p>
+<p><strong>Центр уведомлений 101.</strong> Проверяет актуальность события, подавляет повторы, учитывает маршруты и роли получателей. Выбор режима и факт достижения идут через общий маршрут событий отопления. Центр формирует текст и ставит сообщение в очередь. Команды на оборудование отопления из этой ветви не поступают. Модули — 101_notification_power_pilot.js, nl_registry_v2_review.js, nl_local_policy_runtime.js, nl_local_policy_apply.js, nl_customer_directory.js, nl_ivolga_accumulated_state_admission.js, nl_wb_policy_wakeup.js, nl_event_dispatcher.js, nl_message_renderer.js, nl_message_text_runtime.js, nl_wb_async_dispatch.js, nl_wb_native_sender.js.</p>
+<p><strong>Сообщения в MAX.</strong> Владелец и инженер получают сообщения согласно назначенным маршрутам. Получение уведомления не является командой котлу.</p>
+<p><strong>Подпитка.</strong> Отдельное правило контролирует давление, проверяет разрешающие условия и импульсно управляет клапаном подпитки 507. После паузы давление оценивается снова. Модули — 507_Pressure_makeup.js.</p>
+<p><strong>Рециркуляция ГВС.</strong> Активность в доме продлевает общий таймер для двух насосов рециркуляции ГВС. Нагревом воды в бойлере управляет сам котёл. Модули — 690_DHW_Circulation.js.</p>
+<p><strong>Диагностика.</strong> Скрипт вычисляет перепады температур по показаниям датчиков и обновляет индикацию. На выбор ведущего контура не влияет. Модули — 600_Heat_diagnostics.js.</p>
+<p><strong>Контроль питания.</strong> Скрипт питания контролирует сеть и ИБП, подавляет вторичные тревоги при потере питания и использует отдельный канал SMS. Доставка в MAX выполняется скриптом 101. Модули — 100_power_monitor.js, system.js.</p>
 </figcaption>
 </figure>
 </main>
